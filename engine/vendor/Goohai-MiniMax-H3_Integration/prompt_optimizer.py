@@ -762,7 +762,7 @@ def _gguf_generate(config: dict, payload: dict) -> str:
             if _GGUF_MODEL is None or _GGUF_CONFIG != target_config:
                 _unload_gguf_model()
                 handler_cls = Qwen35ChatHandler if handler_name == "qwen35" else Qwen3VLChatHandler
-                kwargs = {"clip_model_path": str(mmproj_path), "verbose": False}
+                kwargs = {"mmproj_path": str(mmproj_path), "verbose": False}
                 if handler_name == "qwen35":
                     kwargs["enable_thinking"] = False
                 else:

@@ -23,7 +23,7 @@ ENGINE_PY = _ROOT / "python" / "python.exe"
 ENGINE_SCRIPT = ENGINE_DIR / "h3_prompt_optimizer.py"
 ENGINE_CONFIG = ENGINE_DIR / "config.json"
 
-TASKS = ["T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID"]
+TASKS = ["T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID", "T2I", "IMG_EDIT"]
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 
@@ -39,6 +39,9 @@ def _scan_models() -> list[tuple[str, str, str]]:
     seen: set[str] = set()
     for root in cfg.get("model_dirs") or []:
         rp = Path(root)
+        if not rp.is_absolute():
+            rp = ENGINE_DIR / rp
+        rp = rp.resolve()
         if not rp.is_dir():
             continue
         files: list[Path] = []
@@ -292,7 +295,7 @@ class H3PromptOptimizer:
               f"图={len(img_paths)} 视频={video_count} 音频={audio_count}")
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900,
                               creationflags=CREATE_NO_WINDOW, encoding="utf-8",
-                              errors="replace")
+                              errors="replace", cwd=str(ENGINE_DIR))
         if proc.returncode != 0 or not out_file.is_file():
             tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-12:]
             raise RuntimeError("提示词优化失败：\n" + "\n".join(tail))
@@ -347,6 +350,8 @@ class H3TaskPicker:
         "FL2VA": "首尾帧：接 2 张图，picture 1 是首帧、picture 2 是尾帧",
         "REF2VA": "多参考：接参考图/视频，输出六段保留度分析",
         "HYBRID": "混合参考：图片+视频+音频可同接",
+        "T2I": "纯文生图：不需要参考图，输出单张冻结画面描述",
+        "IMG_EDIT": "图片编辑：接 1 张或多张参考图，做局部改图/属性迁移",
     }
 
     @classmethod
@@ -394,11 +399,15 @@ async def _h3_optimize_handler(request):
 
     task = str(data.get("task") or "T2VA").strip().upper()
     if task not in TASKS:
-        # 导演台传 t2v/i2v/fl2v/r2v/v2v/rv2v，做一次映射
+        # 导演台传 t2v/i2v/fl2v/r2v/v2v/rv2v/mixed，做一次映射。
+        # v2v/rv2v 属源视频/参考素材改写，归 REF2VA（full_reference 模板）；mixed 落 T2VA 三段式默认模板。
         mapping = {
             "T2V": "T2VA", "I2V": "I2VA", "FL2V": "FL2VA",
-            "R2V": "REF2VA", "RV2V": "REF2VA", "L2V": "L2VA",
-            "HYBRID": "HYBRID",
+            "R2V": "REF2VA", "RV2V": "REF2VA", "V2V": "REF2VA",
+            "MIXED": "T2VA", "L2V": "L2VA", "HYBRID": "HYBRID",
+            "T2IMG": "T2I", "TEXT2IMAGE": "T2I", "T2IMAGE": "T2I",
+            "EDIT": "IMG_EDIT", "IMGEDIT": "IMG_EDIT", "I2I": "IMG_EDIT",
+            "IMAGE_EDIT": "IMG_EDIT", "EDIT_IMAGE": "IMG_EDIT",
         }
         task = mapping.get(task, "T2VA")
 
@@ -466,7 +475,7 @@ async def _h3_optimize_handler(request):
     print(f"[H3提示词优化/HTTP] task={task} lang={output_language} images={len(spec)}")
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900,
                           creationflags=CREATE_NO_WINDOW, encoding="utf-8",
-                          errors="replace")
+                          errors="replace", cwd=str(ENGINE_DIR))
     if proc.returncode != 0 or not out_file.is_file():
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-15:]
         return web.json_response(
@@ -480,7 +489,7 @@ async def _h3_optimize_handler(request):
 async def _h3_models_handler(request):
     """GET /h3_models — 扫描 engine/models 下所有 .gguf（排除 mmproj），返回列表"""
     from aiohttp import web
-    models_root = Path(__file__).resolve().parents[2] / "engine" / "models"
+    models_root = Path(__file__).resolve().parents[3] / "engine" / "models"
     out = []
     if models_root.is_dir():
         for p in sorted(models_root.rglob("*.gguf")):

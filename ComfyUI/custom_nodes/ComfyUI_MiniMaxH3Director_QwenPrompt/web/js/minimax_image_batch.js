@@ -2910,12 +2910,13 @@ function appendBatchCard(list, editor, seg, index, ctx) {
                 <option value="q2">Q2快</option>
               </select>
               <select class="bd-qwen-task" data-a="qwen-task" title="提示词类型">
-                <option value="t2v">T2VA 文生视频</option>
-                <option value="i2v">I2VA 图生视频</option>
-                <option value="fl2v">FL2VA 首帧生视频</option>
-                <option value="l2v">L2VA 尾帧生视频</option>
-                <option value="r2v">REF2VA 参考图生视频</option>
-                <option value="hybrid">HYBRID 混合模式</option>
+                <option value="t2v">t2v — 文生视频(Text to Video)</option>
+                <option value="i2v">i2v — 图生视频(Image to Video)</option>
+                <option value="fl2v">fl2v — 首尾帧生视频(First-Last Frame)</option>
+                <option value="r2v">r2v — 参考主体生视频(Reference to Video)</option>
+                <option value="v2v">v2v — 视频转视频(Video to Video)</option>
+                <option value="rv2v">rv2v — 参考素材改视频(Reference Video Edit)</option>
+                <option value="mixed">mixed — 混合模式(Mixed Segments)</option>
               </select>
               <button type="button" class="bd-qwen-btn" data-a="qwen-optimize" title="用本地 Qwen 一键优化成 H3 规范提示词">✨ 优化</button>
               <button type="button" class="bd-qwen-btn bd-qwen-restore" data-a="qwen-restore" title="恢复优化前的原始提示词">↩ 复原</button>
@@ -2933,9 +2934,8 @@ function appendBatchCard(list, editor, seg, index, ctx) {
         // 自动同步导演台当前模式
         if (qwenTaskSel) {
             const currentKey = (editor.getTaskKey?.() || "").toLowerCase();
-            const keyMap = { t2v:"t2v", i2v:"i2v", fl2v:"fl2v", l2v:"l2v", r2v:"r2v", rv2v:"hybrid", v2v:"hybrid", mixed:"hybrid" };
-            const mapped = keyMap[currentKey];
-            if (mapped) qwenTaskSel.value = mapped;
+            const KNOWN_TASKS = new Set(["t2v", "i2v", "fl2v", "r2v", "v2v", "rv2v", "mixed"]);
+            if (KNOWN_TASKS.has(currentKey)) qwenTaskSel.value = currentKey;
         }
         // 动态加载模型列表
         if (qwenModelSel) {
@@ -2957,9 +2957,10 @@ function appendBatchCard(list, editor, seg, index, ctx) {
                         t2v: "请根据以下要求生成 H3 规范提示词：两人坐在车内，夜晚，惊讶表情，写镜头运动和氛围",
                         i2v: "请根据参考图片，详细描述画面中人物、环境、光影，并写成 H3 规范提示词（含镜头运动）",
                         fl2v: "请根据首帧参考图，描述画面并写成后续运动的 H3 规范提示词",
-                        l2v: "请根据尾帧参考图，描述画面并写成到达该画面的 H3 规范提示词",
                         r2v: "请根据参考图片，提取人物外貌和场景特征，写成 H3 规范提示词",
-                        hybrid: "请根据参考图片（首尾帧），写成连接两个画面运动的 H3 规范提示词",
+                        v2v: "请基于源视频内容，按时间轴描述画面动作、镜头运动与氛围，写成 H3 规范提示词",
+                        rv2v: "请结合源视频与参考素材，描述人物外貌、场景与镜头运动，写成 H3 规范提示词",
+                        mixed: "请按分段要求，结合各段参考素材写成 H3 规范提示词",
                     };
                     text = hints[taskVal] || hints.t2v;
                 }

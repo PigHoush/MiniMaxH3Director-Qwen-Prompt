@@ -29,11 +29,17 @@ PKG_DIR = VENDOR / "Goohai-MiniMax-H3_Integration"
 TARGET = PKG_DIR / "prompt_optimizer.py"
 CONFIG_PATH = ROOT / "config.json"
 
-TASKS = ("T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID")
+TASKS = ("T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID",
+         "T2I", "IMG_EDIT")
 TASK_ALIASES = {
     "T2V": "T2VA", "I2V": "I2VA", "L2V": "L2VA", "FL2V": "FL2VA",
-    "R2V": "REF2VA", "REF2V": "REF2VA",
+    "R2V": "REF2VA", "REF2V": "REF2VA", "RV2V": "REF2VA", "RV2VA": "REF2VA",
+    "V2VA": "REF2VA", "V2V": "REF2VA",
+    "T2IMG": "T2I", "TEXT2IMAGE": "T2I", "T2IMAGE": "T2I",
+    "EDIT": "IMG_EDIT", "IMGEDIT": "IMG_EDIT", "I2I": "IMG_EDIT",
+    "IMAGE_EDIT": "IMG_EDIT", "EDIT_IMAGE": "IMG_EDIT",
 }
+IMAGE_TASKS = {"T2I", "IMG_EDIT"}
 
 DEFAULT_CONFIG = {
     "model_dirs": [str(ROOT.parent / "models_e"), str(ROOT.parent / "models")],
@@ -155,6 +161,11 @@ def _bind_junction_safe_scan(mod, dirs: list[Path]) -> None:
 
     def _matching(model_path: Path) -> list[Path]:
         projectors = [p for root in dirs if root.is_dir() for p in _walk_gguf(root) if mod._is_mmproj(p)]
+        # 配套投影通常与主模型同目录；同目录存在 mmproj 时优先采用，
+        # 避免通用名（如 mmproj-model-bf16.gguf）身份解析不出时被错配到其他档位。
+        same_dir = [p for p in projectors if p.parent == model_path.parent]
+        if same_dir:
+            return _same_root_first(same_dir, model_path)
         identity = mod._gguf_identity(model_path.name)
         exact = [p for p in projectors if mod._gguf_identity(p.name, projector=True) == identity]
         if exact:
@@ -193,9 +204,38 @@ def load_optimizer(cfg: dict):
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
-    dirs = [Path(p) for p in cfg.get("model_dirs") or []]
+    # 相对目录一律锚定 ROOT（engine 目录）并 resolve 成绝对路径，避免依赖子进程 cwd；
+    # 同时保证扫描记录里的 path 为绝对路径，与 scan_visual 的绝对路径键一致。
+    dirs = []
+    for p in cfg.get("model_dirs") or []:
+        q = Path(p)
+        if not q.is_absolute():
+            q = ROOT / q
+        dirs.append(q.resolve())
     _bind_junction_safe_scan(mod, dirs)
+    _patch_image_system_prompt(mod)
     return mod
+
+
+def _patch_image_system_prompt(mod) -> None:
+    """图片任务（T2I / IMG_EDIT）绕过 vendor 的视频六段式 system prompt，
+    改用 MiniMax-H3-Image 官方提示词写作规则。"""
+    from image_prompts import build_t2i_system_prompt, build_edit_system_prompt
+
+    original = mod._system_prompt
+
+    def _patched(task: str, duration: float, labels: list[str],
+                 output_language: str = "English",
+                 context: dict | None = None,
+                 user_prompt: str = "") -> str:
+        t = str(task or "").upper().strip()
+        if t == "T2I":
+            return build_t2i_system_prompt(output_language, user_prompt)
+        if t == "IMG_EDIT":
+            return build_edit_system_prompt(labels or [], output_language, user_prompt)
+        return original(task, duration, labels, output_language, context, user_prompt)
+
+    mod._system_prompt = _patched
 
 
 # ---------------------------------------------------------------- 模型
@@ -319,8 +359,7 @@ def run(args) -> str:
 
     if args.model:
         cfg["local_model"] = args.model
-        cfg["local_mmproj"] = args.mmproj or ""
-    elif args.mmproj:
+    if args.mmproj:
         cfg["local_mmproj"] = args.mmproj
 
     if args.models:

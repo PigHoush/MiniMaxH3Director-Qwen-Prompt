@@ -32,3 +32,19 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# 第三方插件
+ComfyUI/custom_nodes/XB_ToolBox/
+ComfyUI/custom_nodes/Goohaitools-comfyui/
+engine/输出/
+
+# 备份与运行时输出（不提交）
+*.bak
+*.bak-*
+engine/日志/
+ComfyUI_backup_*/
+_comfy_new/
+*.zip
+
+# 放行出图节点（ComfyUI/custom_nodes/* 默认忽略）
+!ComfyUI/custom_nodes/ComfyUI_H3ImageRenderer/

@@ -3210,12 +3210,13 @@ class MiniMaxH3DirectorEditor {
                                 <option value="q2">Q2快</option>
                               </select>
                               <select class="bd-qwen-task" data-r="global-qwen-task" title="提示词类型">
-                                <option value="t2v">T2VA 文生视频</option>
-                                <option value="i2v">I2VA 图生视频</option>
-                                <option value="fl2v">FL2VA 首帧生视频</option>
-                                <option value="l2v">L2VA 尾帧生视频</option>
-                                <option value="r2v">REF2VA 参考图生视频</option>
-                                <option value="hybrid">HYBRID 混合模式</option>
+                                <option value="t2v">t2v — 文生视频(Text to Video)</option>
+                                <option value="i2v">i2v — 图生视频(Image to Video)</option>
+                                <option value="fl2v">fl2v — 首尾帧生视频(First-Last Frame)</option>
+                                <option value="r2v">r2v — 参考主体生视频(Reference to Video)</option>
+                                <option value="v2v">v2v — 视频转视频(Video to Video)</option>
+                                <option value="rv2v">rv2v — 参考素材改视频(Reference Video Edit)</option>
+                                <option value="mixed">mixed — 混合模式(Mixed Segments)</option>
                               </select>
                               <button type="button" class="bd-qwen-btn" data-r="global-qwen-opt" title="用本地 Qwen 一键优化成 H3 规范提示词">✨ 优化</button>
                             </div>
@@ -3285,12 +3286,13 @@ class MiniMaxH3DirectorEditor {
                             <option value="q2">Q2快</option>
                           </select>
                           <select class="bd-qwen-task" data-r="seg-qwen-task" title="提示词类型">
-                            <option value="t2v">T2VA 文生视频</option>
-                            <option value="i2v">I2VA 图生视频</option>
-                            <option value="fl2v">FL2VA 首帧生视频</option>
-                            <option value="l2v">L2VA 尾帧生视频</option>
-                            <option value="r2v">REF2VA 参考图生视频</option>
-                            <option value="hybrid">HYBRID 混合模式</option>
+                            <option value="t2v">t2v — 文生视频(Text to Video)</option>
+                            <option value="i2v">i2v — 图生视频(Image to Video)</option>
+                            <option value="fl2v">fl2v — 首尾帧生视频(First-Last Frame)</option>
+                            <option value="r2v">r2v — 参考主体生视频(Reference to Video)</option>
+                            <option value="v2v">v2v — 视频转视频(Video to Video)</option>
+                            <option value="rv2v">rv2v — 参考素材改视频(Reference Video Edit)</option>
+                            <option value="mixed">mixed — 混合模式(Mixed Segments)</option>
                           </select>
                           <button type="button" class="bd-qwen-btn" data-r="seg-qwen-opt" title="用本地 Qwen 一键优化成 H3 规范提示词">✨ 优化</button>
                         </div>
