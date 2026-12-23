@@ -4,6 +4,13 @@
 
 ---
 
+## docs — 2026-12-23（README 补徽章、补 LICENSE、补版本段）
+
+- 徽章 4 个（ComfyUI Director fork · Qwen3.8-27B-VL · minimax-h3 · MIT）。
+- 新增 MIT `LICENSE`（`Copyright (c) 2026 PigHoush`，覆盖本仓新增的 Qwen 优化部分；上游导演台按其自身声明执行）——本仓此前没有 LICENSE 文件。
+- README 补版本段（v1.1.5 当前能力）与许可段。
+- About 简介补「多段分镜、素材面板、T2I/IMG_EDIT 图片模式」；补 topics（comfyui / comfyui-node / minimax-h3 / qwen / video-generation / storyboard / local-llm）。
+- 界面截图暂缺：clone 下来的仓不含 `python/` 与 `ComfyUI/main.py`，起不来就拍不了；仓内那张 `docs/screenshot.png` 画的是上游导演台本体、看不到本 fork 的优化入口，不采用。代码与版本号不动。
 ## v1.1.5 — 2026-11-25（从源工程 v2.2.0 最小后端补缺：接入 T2I / IMG_EDIT 图片模式与 H3-Image 出图节点）
 
 ### 背景
