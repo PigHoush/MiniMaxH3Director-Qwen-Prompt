@@ -1,5 +1,10 @@
 # MiniMax H3 Director (Qwen Prompt)
 
+[![ComfyUI](https://img.shields.io/badge/ComfyUI-Director%20fork-1F2937.svg)](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director)
+[![Qwen](https://img.shields.io/badge/Qwen-3.8--27B--VL%20GGUF-6E56CF.svg)](#)
+[![version](https://img.shields.io/badge/version-v1.1.5-blue.svg)](CHANGELOG.md)
+[![license](https://img.shields.io/badge/license-MIT-3DA639.svg)](LICENSE)
+
 基于 [AIMixer/ComfyUI_MiniMaxH3_Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 导演台的 fork，整合本地 Qwen3.8-27B-VL GGUF 提示词优化器。
 
 > **上游来源**：本仓库的 Qwen 提示词优化功能源自独立节点 [MiniMaxH3-Prompt-Optimizer](https://github.com/PigHoush/MiniMaxH3-Prompt-Optimizer)
@@ -46,3 +51,7 @@
 
 - 原导演台：[AIMixer/ComfyUI_MiniMaxH3_Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director)
 - 提示词引擎：Qwen3.8 / llama.cpp
+
+## 许可
+
+MIT（本仓新增的 Qwen 优化部分）。上游导演台 [AIMixer/ComfyUI_MiniMaxH3_Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 的许可按其自身声明执行。
